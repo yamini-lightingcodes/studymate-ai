@@ -1,16 +1,36 @@
-# React + Vite
+# StudyMate AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI-powered study companion that helps students learn faster. Built with React, Vite and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **AI Tutor**: chat with a tutor and pick a subject
+- **PDF Summarizer**: upload notes and get a short summary
+- **Flashcards**: flip cards to revise key ideas
+- **Quiz**: multiple choice questions with explanations and a final score
+- **Study Planner**: add tasks with subjects and exam dates, tick them off
+- **Progress Tracker**: see performance by subject
+- **Dashboard**: study overview with a sidebar for quick navigation
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- Vite
+- Tailwind CSS
+- React Router
+- Lucide React icons
 
-## Expanding the ESLint configuration
+## Status
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The frontend is complete. The AI features currently show demo responses. Real AI integration is in progress.
+
+## Run it locally
+
+1. Clone the repository: `git clone https://github.com/yamini-lightingcodes/studymate-ai.git`
+2. Open the folder and run `npm install`
+3. Start the app with `npm run dev`
+4. Open `http://localhost:5173`
+
+## Author
+
+Yamini Devi
