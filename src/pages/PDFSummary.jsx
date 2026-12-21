@@ -1,22 +1,50 @@
 import { useState } from 'react'
 import { UploadCloud, FileText, Sparkles } from 'lucide-react'
 
+const MAX_MB = 10
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result.split(',')[1])
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
 function PDFSummary() {
   const [file, setFile] = useState(null)
   const [summary, setSummary] = useState('')
+  const [loading, setLoading] = useState(false)
 
   function handleFile(e) {
     const chosen = e.target.files[0]
-    if (chosen) {
-      setFile(chosen)
-      setSummary('')
+    if (!chosen) return
+    if (chosen.size > MAX_MB * 1024 * 1024) {
+      setFile(null)
+      setSummary(`This file is too big. Please choose a PDF under ${MAX_MB} MB.`)
+      return
     }
+    setFile(chosen)
+    setSummary('')
   }
 
-  function summarize() {
-    setSummary(
-      `(Demo summary) The real AI summary of "${file.name}" will appear here soon. It will list the key points in short bullet form.`
-    )
+  async function summarize() {
+    setLoading(true)
+    setSummary('')
+    try {
+      const data = await toBase64(file)
+      const res = await fetch('http://localhost:5000/api/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name, data }),
+      })
+      const result = await res.json()
+      setSummary(result.summary)
+    } catch {
+      setSummary('Sorry, I could not reach the server. Is the backend running?')
+    }
+    setLoading(false)
   }
 
   return (
@@ -34,7 +62,7 @@ function PDFSummary() {
           >
             <UploadCloud size={48} className="mb-3 text-sky-400" />
             <p className="font-semibold">Click to choose a PDF</p>
-            <p className="text-sm text-violet-200/60">Only .pdf files</p>
+            <p className="text-sm text-violet-200/60">Only .pdf files, up to {MAX_MB} MB</p>
             <input
               id="pdf-upload"
               type="file"
@@ -53,17 +81,19 @@ function PDFSummary() {
 
           <button
             onClick={summarize}
-            disabled={!file}
+            disabled={!file || loading}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Sparkles size={18} /> Summarize
+            <Sparkles size={18} /> {loading ? 'Reading your PDF...' : 'Summarize'}
           </button>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#241C3D] p-6">
           <h2 className="mb-3 text-xl font-semibold">Summary</h2>
-          <p className="text-violet-200/80">
-            {summary || 'Your summary will show here after you upload a PDF and click Summarize.'}
+          <p className="whitespace-pre-wrap text-violet-200/80">
+            {loading
+              ? 'Reading your PDF, this can take a few seconds...'
+              : summary || 'Your summary will show here after you upload a PDF and click Summarize.'}
           </p>
         </div>
       </div>
