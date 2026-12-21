@@ -9,7 +9,7 @@ app.use(express.json({ limit: '25mb' }))
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash'
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
 
-async function askGemini(body) {
+async function askGeminiOnce(body) {
   const response = await fetch(API_URL, {
     method: 'POST',
     headers: {
@@ -28,6 +28,20 @@ async function askGemini(body) {
     parts.filter((p) => p.text).map((p) => p.text).join('') ||
     'Sorry, I could not think of an answer.'
   )
+}
+
+async function askGemini(body) {
+  const waits = [2000, 4000, 8000]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await askGeminiOnce(body)
+    } catch (err) {
+      const busy = err.message.includes('(503)') || err.message.includes('(429)')
+      if (!busy || attempt >= waits.length) throw err
+      console.log(`AI is busy, trying again in ${waits[attempt] / 1000}s...`)
+      await new Promise((r) => setTimeout(r, waits[attempt]))
+    }
+  }
 }
 
 function parseJson(text) {
