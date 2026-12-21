@@ -6,20 +6,34 @@ const subjects = ['General', 'Maths', 'Science', 'English', 'History', 'Computer
 function AITutor() {
   const [subject, setSubject] = useState('General')
   const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
   const [messages, setMessages] = useState([
     { role: 'ai', text: 'Hi! I am your AI tutor. Ask me anything about your studies.' },
   ])
 
-  function sendMessage(e) {
+  async function sendMessage(e) {
     e.preventDefault()
-    if (!input.trim()) return
+    if (!input.trim() || loading) return
     const question = input.trim()
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text: question },
-      { role: 'ai', text: `(Demo reply) The real AI answer for "${question}" will appear here soon.` },
-    ])
+    setMessages((prev) => [...prev, { role: 'user', text: question }])
     setInput('')
+    setLoading(true)
+
+    try {
+      const res = await fetch('http://localhost:5000/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: question, subject }),
+      })
+      const data = await res.json()
+      setMessages((prev) => [...prev, { role: 'ai', text: data.reply }])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'ai', text: 'Sorry, I could not reach the server. Is the backend running?' },
+      ])
+    }
+    setLoading(false)
   }
 
   return (
@@ -55,6 +69,12 @@ function AITutor() {
             {m.role === 'user' && <User className="mt-1 shrink-0 text-violet-300" />}
           </div>
         ))}
+        {loading && (
+          <div className="flex gap-3">
+            <Bot className="mt-1 shrink-0 text-sky-400" />
+            <p className="rounded-2xl bg-[#241C3D] px-4 py-3 text-violet-200/70">Thinking...</p>
+          </div>
+        )}
       </div>
 
       <form onSubmit={sendMessage} className="mt-4 flex gap-3">
@@ -66,7 +86,8 @@ function AITutor() {
         />
         <button
           type="submit"
-          className="flex items-center gap-2 rounded-xl bg-violet-500 px-6 font-semibold text-white transition hover:bg-violet-400"
+          disabled={loading}
+          className="flex items-center gap-2 rounded-xl bg-violet-500 px-6 font-semibold text-white transition hover:bg-violet-400 disabled:opacity-50"
         >
           <Send size={18} /> Send
         </button>
