@@ -7,6 +7,7 @@ import {
   UploadCloud,
   Sparkles,
 } from 'lucide-react'
+import { addTo } from '../storage'
 
 const sampleQuestions = [
   {
@@ -53,6 +54,7 @@ function toBase64(file) {
 
 function Quiz() {
   const [questions, setQuestions] = useState(sampleQuestions)
+  const [quizName, setQuizName] = useState('Sample quiz')
   const [fromPdf, setFromPdf] = useState(false)
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -98,6 +100,7 @@ function Quiz() {
         setMessage(result.error || 'Something went wrong.')
       } else {
         setQuestions(result.questions)
+        setQuizName(file.name)
         setFromPdf(true)
         resetQuiz()
       }
@@ -109,6 +112,7 @@ function Quiz() {
 
   function useSample() {
     setQuestions(sampleQuestions)
+    setQuizName('Sample quiz')
     setFromPdf(false)
     setMessage('')
     resetQuiz()
@@ -122,6 +126,12 @@ function Quiz() {
 
   function next() {
     if (index + 1 === questions.length) {
+      addTo('studymate-quizzes', {
+        name: quizName,
+        score,
+        total: questions.length,
+        date: new Date().toISOString(),
+      })
       setFinished(true)
     } else {
       setIndex(index + 1)

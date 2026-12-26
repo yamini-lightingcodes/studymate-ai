@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { UploadCloud, FileText, Sparkles } from 'lucide-react'
+import { addTo } from '../storage'
 
 const MAX_MB = 10
 
@@ -41,6 +42,10 @@ function PDFSummary() {
       })
       const result = await res.json()
       setSummary(result.summary)
+      const failed = /^(Sorry|The server has|No file)/.test(result.summary)
+      if (res.ok && !failed) {
+        addTo('studymate-summaries', { name: file.name, date: new Date().toISOString() })
+      }
     } catch {
       setSummary('Sorry, I could not reach the server. Is the backend running?')
     }

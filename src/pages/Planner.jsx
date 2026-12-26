@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Trash2, CalendarDays } from 'lucide-react'
+import { load, save } from '../storage'
 
 function Planner() {
-  const [tasks, setTasks] = useState([
-    { id: 1, subject: 'Maths', title: 'Revise Chapter 3', date: '2026-12-28', done: false },
-    { id: 2, subject: 'Science', title: 'Practice diagrams', date: '2026-12-30', done: false },
-  ])
+  const [tasks, setTasks] = useState(() => load('studymate-tasks', []))
   const [title, setTitle] = useState('')
   const [subject, setSubject] = useState('')
   const [date, setDate] = useState('')
+
+  useEffect(() => {
+    save('studymate-tasks', tasks)
+  }, [tasks])
 
   function addTask(e) {
     e.preventDefault()
